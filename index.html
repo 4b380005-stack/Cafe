@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>☕ 熊咖啡廳遊樂場</title>
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --c-bg:       #FDF6EC;
+  --c-cream:    #FFF1DC;
+  --c-latte:    #C9956A;
+  --c-espresso: #5C3317;
+  --c-mocha:    #8B5E3C;
+  --c-pink:     #F5B8D0;
+  --c-pink2:    #E8819F;
+  --c-mint:     #A8D8B9;
+  --c-mint2:    #6BBF8E;
+  --c-gold:     #F5C842;
+  --c-red:      #E06B6B;
+  --c-gray:     #C8B8A8;
+  --c-white:    #FFFFFF;
+  --shadow-sm:  0 2px 8px rgba(92,51,23,0.12);
+  --shadow-md:  0 4px 20px rgba(92,51,23,0.18);
+  --shadow-lg:  0 8px 32px rgba(92,51,23,0.22);
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background: #E8D5BC;
+  display: flex; justify-content: center;
+  min-height: 100vh;
+}
+
+#app {
+  width: 100%; max-width: 414px;
+  min-height: 100vh;
+  background: var(--c-bg);
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════
+   SCREEN SYSTEM
+═══════════════════════════════════════════ */
+.screen {
+  display: none; flex-direction: column;
+  width: 100%; min-height: 100vh;
+  position: absolute; top: 0; left: 0;
+}
+.screen.active { display: flex; }
+
+/* slide transitions */
+.screen.slide-in  { animation: slideIn  0.35s cubic-bezier(.4,0,.2,1) forwards; }
+.screen.slide-out { animation: slideOut 0.35s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes slideIn  { from { transform: translateX(100%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+@keyframes slideOut { from { transform: translateX(0); opacity:1; } to { transform: translateX(-30%); opacity:0; } }
+
+/* back button (shared) */
+.back-btn {
+  position: absolute; top: 14px; left: 14px; z-index: 50;
+  background: rgba(255,255,255,0.88);
+  border: none; border-radius: 20px;
+  padding: 7px 14px 7px 10px;
+  font-size: 13px; font-weight: 700; color: var(--c-mocha);
+  cursor: pointer; box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: 5px;
+  backdrop-filter: blur(6px);
+  transition: transform .12s, box-shadow .12s;
+}
+.back-btn:active { transform: scale(.95); }
+
+/* ═══════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════ */
+#homeScreen {
+  background: linear-gradient(160deg, #FFF3E0 0%, #FDEAF2 55%, #EEF7F0 100%);
+  align-items: center; padding: 0 20px 40px;
+}
+
+.home-header {
+  width: 100%; text-align: center;
+  padding: 48px 20px 28px;
+}
+.home-sign {
+  display: inline-block;
+  background: var(--c-espresso);
+  border-radius: var(--r-lg);
+  padding: 18px 28px;
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.1);
+  position: relative;
+}
+.home-sign::before, .home-sign::after {
+  content:''; position:absolute; top:-10px;
+  width:12px; height:12px; border-radius:50%;
+  background: var(--c-latte);
+}
+.home-sign::before { left:20px; }
+.home-sign::after  { right:20px; }
+
+.sign-emoji { font-size: 44px; display:block; animation: sway 3s ease-in-out infinite; }
+.sign-title {
+  font-size: 21px; font-weight: 900; color: #FFF8F0;
+  letter-spacing: 2px; margin-top: 6px; line-height:1.3;
+}
+.sign-subtitle { font-size: 12px; color: var(--c-latte); margin-top: 4px; letter-spacing:1px; }
+
+.home-tagline {
+  font-size: 14px; color: var(--c-mocha); font-weight: 600;
+  margin-bottom: 28px; opacity:.8;
+}
+
+.game-cards { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+
+.game-card {
+  background: var(--c-white);
+  border-radius: var(--r-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 16px;
+  transition: transform .15s, box-shadow .15s;
+  border: 2px solid transparent;
+  position: relative; overflow: hidden;
+}
+.game-card::after {
+  content:''; position:absolute; inset:0;
+  background: linear-gradient(120deg, transparent 60%, rgba(255,255,255,0.4));
+  pointer-events:none;
+}
+.game-card:active { transform: scale(.97); box-shadow: var(--shadow-sm); }
+
+.game-card.card-1 { border-color: #FDDCB5; background: linear-gradient(135deg,#FFF8F0,#FFF3E0); }
+.game-card.card-2 { border-color: #F5CEDE; background: linear-gradient(135deg,#FFF5F8,#FCEAF2); }
+.game-card.card-3 { border-color: #C0E8CE; background: linear-gradient(135deg,#F2FBF5,#E8F7EE); }
+
+.card-icon-wrap {
+  width: 60px; height: 60px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; flex-shrink: 0;
+}
+.card-1 .card-icon-wrap { background: linear-gradient(135deg,#FDDCB5,#F5C280); }
+.card-2 .card-icon-wrap { background: linear-gradient(135deg,#F9CADB,#F0A0C0); }
+.card-3 .card-icon-wrap { background: linear-gradient(135deg,#B8E8C8,#88D4A8); }
+
+.card-text { flex:1; }
+.card-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: 1px;
+  text-transform: uppercase; margin-bottom: 3px;
+}
+.card-1 .card-tag { color: var(--c-latte); }
+.card-2 .card-tag { color: var(--c-pink2); }
+.card-3 .card-tag { color: var(--c-mint2); }
+.card-name { font-size: 17px; font-weight: 900; color: var(--c-espresso); line-height:1.2; }
+.card-desc { font-size: 11px; color: var(--c-gray); margin-top: 3px; }
+.card-arrow { font-size: 20px; color: var(--c-gray); }
+
+/* ═══════════════════════════════════════════
+   SHARED GAME HEADER
+═══════════════════════════════════════════ */
+.game-header {
+  padding: 54px 16px 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-shrink: 0;
+}
+.stat-pill {
+  background: var(--c-white);
+  border-radius: 40px; padding: 7px 16px;
+  box-shadow: var(--shadow-sm); text-align: center; min-width: 72px;
+}
+.stat-label { font-size: 9px; font-weight: 800; color: var(--c-latte); letter-spacing:1px; text-transform:uppercase; }
+.stat-value { font-size: 24px; font-weight: 900; color: var(--c-espresso); line-height:1; }
+.stat-value.urgent { color: var(--c-red); animation: heartbeat .5s ease-in-out infinite alternate; }
+
+/* ═══════════════════════════════════════════
+   GAME 1 – SPEED BREW
+═══════════════════════════════════════════ */
+#g1Screen {
+  background: linear-gradient(170deg,#FFF3E0 0%,#FDF6EC 100%);
+}
+
+.g1-orders {
+  flex-shrink:0;
+  padding: 0 12px 6px;
+  display: flex; flex-direction: column; gap: 8px;
+  overflow-y: auto; max-height: 195px;
+}
+.order-bubble {
+  background: var(--c-white);
+  border-radius: 16px 16px 16px 4px;
+  padding: 9px 14px 12px;
+  box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: 10px;
+  border-left: 4px solid var(--c-pink);
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+  position: relative; overflow:hidden;
+}
+.order-bubble.done { border-left-color: var(--c-mint2); opacity:.45; transition: opacity .5s; }
+.order-cust { font-size: 26px; flex-shrink:0; }
+.order-info { flex:1; }
+.order-cust-name { font-size: 10px; color: var(--c-latte); font-weight:700; }
+.order-item-name { font-size: 15px; font-weight:900; color: var(--c-espresso); }
+.order-bar { position:absolute; bottom:0; left:4px; right:0; height:3px; background:#F0E0D0; }
+.order-bar-fill { height:100%; background: linear-gradient(90deg,var(--c-mint),var(--c-pink)); transition:width .5s linear; border-radius:0 0 16px 0; }
+
+.g1-workspace {
+  margin: 4px 12px 0;
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(8px);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  padding: 14px 14px 28px;
+  box-shadow: 0 -4px 20px rgba(92,51,23,.12);
+  flex-shrink:0;
+}
+.ws-label { font-size:10px; font-weight:800; color:var(--c-latte); letter-spacing:1px; text-transform:uppercase; text-align:center; margin-bottom:8px; }
+.ws-tray {
+  background: var(--c-cream);
+  border-radius: var(--r-md); padding: 9px 12px;
+  min-height: 44px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+  margin-bottom: 10px;
+}
+.ws-chip {
+  background: var(--c-white); border-radius: 20px;
+  padding: 4px 10px; font-size:12px; font-weight:700; color: var(--c-espresso);
+  box-shadow: var(--shadow-sm); animation: chipIn .2s cubic-bezier(.34,1.56,.64,1);
+}
+.ws-hint { font-size:12px; color:#CCC; font-style:italic; }
+
+.ing-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 8px;
+}
+.ing-btn {
+  background: var(--c-white); border: 2px solid #F0E0D0;
+  border-radius: var(--r-sm); padding: 9px 4px;
+  font-family: inherit; font-size:11px; font-weight:700; color: var(--c-espresso);
+  cursor:pointer; text-align:center; line-height:1.4;
+  transition: transform .12s, box-shadow .12s, border-color .12s;
+  box-shadow: var(--shadow-sm);
+}
+.ing-btn .ie { font-size:21px; display:block; margin-bottom:2px; }
+.ing-btn:active, .ing-btn.tap { transform:scale(.91); border-color:var(--c-pink); background:#FFF0F6; }
+.clear-btn {
+  width:100%; background: linear-gradient(135deg,#FCE8E8,#FAD0D0);
+  border: 2px solid #F0C0C0; border-radius: var(--r-sm);
+  padding: 10px; font-family:inherit; font-size:14px; font-weight:900;
+  color: var(--c-red); cursor:pointer; transition:transform .12s;
+}
+.clear-btn:active { transform:scale(.97); }
+
+/* ═══════════════════════════════════════════
+   GAME 2 – RECIPE LAB
+═══════════════════════════════════════════ */
+#g2Screen {
+  background: linear-gradient(170deg,#FFF5F8 0%,#F5EEFF 100%);
+  padding-bottom: 28px;
+}
+
+.lab-cup-area {
+  flex:0; display:flex; flex-direction:column; align-items:center; padding: 4px 20px 12px;
+}
+.lab-cup {
+  width: 130px; height: 130px;
+  background: linear-gradient(135deg,#FFF8F0,#FFE8D0);
+  border-radius: 10px 10px 40px 40px;
+  border: 3px solid var(--c-latte);
+  display:flex; align-items:center; justify-content:center;
+  font-size: 60px;
+  box-shadow: var(--shadow-md), inset 0 3px 8px rgba(255,255,255,.6);
+  transition: transform .3s;
+  position:relative; overflow:hidden;
+}
+.lab-cup.success-anim { animation: cupBounce .5s cubic-bezier(.34,1.56,.64,1); }
+.lab-cup.fail-anim    { animation: cupShake .3s ease; }
+.cup-ripple {
+  position:absolute; inset:0; border-radius:inherit;
+  background: radial-gradient(circle at 50% 120%, rgba(196,149,106,.35) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.lab-tray-wrap { width:100%; padding: 0 16px; margin-bottom:10px; }
+.lab-tray-label { font-size:10px; font-weight:800; color:var(--c-pink2); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.lab-tray {
+  background: rgba(255,255,255,.7); border-radius:var(--r-md);
+  padding: 8px 12px; min-height:40px;
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-ing-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; padding:0 16px; margin-bottom:12px;
+}
+.lab-clear { margin: 0 16px 14px; }
+
+.lab-codex-wrap { padding: 0 16px; }
+.codex-title { font-size:11px; font-weight:800; color:var(--c-pink2); letter-spacing:1px; text-transform:uppercase; margin-bottom:8px; }
+.codex-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.codex-item {
+  background: var(--c-white); border-radius: var(--r-md); padding:12px 10px;
+  text-align:center; box-shadow: var(--shadow-sm);
+  transition: transform .3s, box-shadow .3s;
+}
+.codex-item.locked { filter: grayscale(1) opacity(.45); }
+.codex-item.unlocked { border: 2px solid var(--c-gold); animation: unlockPop .5s cubic-bezier(.34,1.56,.64,1); }
+.codex-emoji { font-size:26px; display:block; margin-bottom:4px; }
+.codex-name { font-size:12px; font-weight:800; color: var(--c-espresso); }
+.codex-lock { font-size:18px; display:block; }
+.codex-sub { font-size:10px; color: var(--c-gray); margin-top:2px; }
+
+/* ═══════════════════════════════════════════
+   GAME 3 – MEMORY FLIP
+═══════════════════════════════════════════ */
+#g3Screen {
+  background: linear-gradient(170deg,#EEF9F2 0%,#F5FBFF 100%);
+}
+
+.g3-grid-wrap {
+  flex:1; display:flex; align-items:center; justify-content:center; padding: 10px 16px;
+}
+.card-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; width:100%;
+}
+.mem-card {
+  aspect-ratio: 3/4; border-radius: var(--r-md);
+  cursor:pointer; position:relative;
+  transform-style: preserve-3d; transition: transform .45s ease;
+}
+.mem-card.flipped { transform: rotateY(180deg); }
+.mem-card.matched { transform: rotateY(180deg); opacity:.55; pointer-events:none; }
+.card-face {
+  position:absolute; inset:0; border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; backface-visibility:hidden;
+  box-shadow: var(--shadow-sm);
+}
+.card-back {
+  background: linear-gradient(135deg,var(--c-espresso),var(--c-mocha));
+  color: rgba(255,255,255,.4); font-size:20px;
+}
+.card-front {
+  background: var(--c-white);
+  transform: rotateY(180deg);
+  border: 2px solid var(--c-cream);
+}
+.mem-card.matched .card-front { background: linear-gradient(135deg,#E8F7EE,#D0F0DC); border-color: var(--c-mint2); }
+
+.g3-footer { padding: 0 16px 28px; flex-shrink:0; text-align:center; }
+.pairs-info { font-size:13px; color:var(--c-mocha); font-weight:700; margin-bottom:4px; }
+
+/* ═══════════════════════════════════════════
+   END OVERLAY
+═══════════════════════════════════════════ */
+#endOverlay {
+  position:fixed; inset:0; z-index:200;
+  background: rgba(92,51,23,.55);
+  backdrop-filter: blur(4px);
+  display:none; align-items:center; justify-content:center;
+}
+#endOverlay.show { display:flex; }
+.end-card {
+  background: var(--c-white); border-radius: var(--r-xl);
+  padding: 36px 28px;
+  width: calc(100% - 56px); max-width: 340px;
+  text-align:center; box-shadow: var(--shadow-lg);
+  animation: popIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+.end-emoji { font-size:64px; animation: sway 2.5s ease-in-out infinite; }
+.end-title { font-size:22px; font-weight:900; color:var(--c-espresso); margin-top:10px; }
+.end-sub { font-size:13px; color:var(--c-latte); margin-top:4px; font-weight:600; }
+.end-score-box {
+  background: linear-gradient(135deg,#FFF3E0,#FFE8D0);
+  border-radius:var(--r-lg); padding:18px 24px; margin:18px 0;
+}
+.end-score-label { font-size:11px; color:var(--c-latte); font-weight:800; letter-spacing:1px; }
+.end-score-val { font-size:56px; font-weight:900; color:var(--c-espresso); line-height:1; }
+.end-rank { font-size:15px; font-weight:800; color:var(--c-pink2); margin-top:4px; }
+.end-btns { display:flex; gap:10px; }
+.btn-retry {
+  flex:1; background: linear-gradient(135deg,var(--c-latte),var(--c-espresso));
+  color:white; border:none; border-radius:var(--r-md);
+  padding:13px; font-family:inherit; font-size:14px; font-weight:900; cursor:pointer;
+  box-shadow: 0 4px 14px rgba(92,51,23,.3); transition:transform .12s;
+}
+.btn-home {
+  flex:1; background: linear-gradient(135deg,var(--c-pink),var(--c-pink2));
+  color:white; border:none; border-radius:var(--r-md);
+  padding:13px; font-family:inherit; font-size:14px; font-weight:900; cursor:pointer;
+  box-shadow: 0 4px 14px rgba(224,129,159,.3); transition:transform .12s;
+}
+.btn-retry:active, .btn-home:active { transform:scale(.96); }
+
+/* ═══════════════════════════════════════════
+   FLOAT SCORE
+═══════════════════════════════════════════ */
+.float-score {
+  position:fixed; pointer-events:none; z-index:300;
+  font-size:30px; font-weight:900; color:var(--c-mint2);
+  text-shadow:0 2px 8px rgba(0,0,0,.15);
+  animation: floatUp 1.2s ease-out forwards;
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+.toast {
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--c-espresso); color:white; border-radius:40px;
+  padding:10px 22px; font-size:14px; font-weight:700;
+  opacity:0; transition: opacity .25s, transform .25s; z-index:400; white-space:nowrap;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════
+   KEYFRAMES
+═══════════════════════════════════════════ */
+@keyframes sway { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+@keyframes popIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes chipIn { from{transform:scale(.5);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes floatUp { 0%{opacity:1;transform:translateY(0) scale(1)} 70%{opacity:1;transform:translateY(-70px) scale(1.15)} 100%{opacity:0;transform:translateY(-110px) scale(.9)} }
+@keyframes heartbeat { from{transform:scale(1)} to{transform:scale(1.08)} }
+@keyframes cupBounce { 0%{transform:scale(1)} 40%{transform:scale(1.12) rotate(-3deg)} 70%{transform:scale(.95) rotate(2deg)} 100%{transform:scale(1)} }
+@keyframes cupShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+@keyframes unlockPop { 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+/* scrollbar */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-thumb { background:var(--c-latte); border-radius:4px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════ HOME ══════════════ -->
+<div id="homeScreen" class="screen active">
+  <div class="home-header">
+    <div class="home-sign">
+      <span class="sign-emoji">🐻☕</span>
+      <div class="sign-title">熊咖啡廳<br>遊樂場</div>
+      <div class="sign-subtitle">BEAR CAFÉ ARCADE</div>
+    </div>
+  </div>
+  <p class="home-tagline">今天想玩哪一個呢？</p>
+  <div class="game-cards" style="padding:0 20px">
+    <div class="game-card card-1" id="goG1">
+      <div class="card-icon-wrap">⚡</div>
+      <div class="card-text">
+        <div class="card-tag">Game 1 · 限時60秒</div>
+        <div class="card-name">限時調配大挑戰</div>
+        <div class="card-desc">搶時間接單，調出正確飲品！</div>
+      </div>
+      <span class="card-arrow">›</span>
+    </div>
+    <div class="game-card card-2" id="goG2">
+      <div class="card-icon-wrap">🌟</div>
+      <div class="card-text">
+        <div class="card-tag">Game 2 · 無時限</div>
+        <div class="card-name">咖啡配方解密室</div>
+        <div class="card-desc">自由研發，解鎖隱藏菜單圖鑑！</div>
+      </div>
+      <span class="card-arrow">›</span>
+    </div>
+    <div class="game-card card-3" id="goG3">
+      <div class="card-icon-wrap">🧠</div>
+      <div class="card-text">
+        <div class="card-tag">Game 3 · 限時45秒</div>
+        <div class="card-name">食材記憶翻牌挑戰</div>
+        <div class="card-desc">翻牌配對，考驗你的記憶力！</div>
+      </div>
+      <span class="card-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ GAME 1 ══════════════ -->
+<div id="g1Screen" class="screen">
+  <button class="back-btn" id="g1Back">◀ 大廳</button>
+  <div class="game-header">
+    <div class="stat-pill"><div class="stat-label">SCORE</div><div class="stat-value" id="g1Score">0</div></div>
+    <div style="font-size:18px;font-weight:900;color:var(--c-latte);">☕ 限時挑戰</div>
+    <div class="stat-pill"><div class="stat-label">TIME</div><div class="stat-value" id="g1Time">60</div></div>
+  </div>
+  <div class="g1-orders" id="g1Orders"></div>
+  <div class="g1-workspace">
+    <div class="ws-label">🍳 工作台</div>
+    <div class="ws-tray" id="g1Tray"><span class="ws-hint">點選材料開始調配…</span></div>
+    <div class="ing-grid" id="g1IngGrid">
+      <button class="ing-btn" data-ing="濃縮咖啡" data-em="☕"><span class="ie">☕</span>濃縮咖啡</button>
+      <button class="ing-btn" data-ing="鮮牛奶"   data-em="🥛"><span class="ie">🥛</span>鮮牛奶</button>
+      <button class="ing-btn" data-ing="純冰塊"   data-em="🧊"><span class="ie">🧊</span>純冰塊</button>
+      <button class="ing-btn" data-ing="鬆餅皮"   data-em="🧇"><span class="ie">🧇</span>鬆餅皮</button>
+      <button class="ing-btn" data-ing="鮮奶油"   data-em="🧁"><span class="ie">🧁</span>鮮奶油</button>
+      <button class="ing-btn" data-ing="鮮草莓"   data-em="🍓"><span class="ie">🍓</span>鮮草莓</button>
+    </div>
+    <button class="clear-btn" id="g1Clear">清空工作台 🗑️</button>
+  </div>
+</div>
+
+<!-- ══════════════ GAME 2 ══════════════ -->
+<div id="g2Screen" class="screen" style="overflow-y:auto;">
+  <button class="back-btn" id="g2Back">◀ 大廳</button>
+  <div class="game-header">
+    <div class="stat-pill"><div class="stat-label">解鎖</div><div class="stat-value" id="g2Unlocked">0</div></div>
+    <div style="font-size:18px;font-weight:900;color:var(--c-pink2);">🌟 解密室</div>
+    <div class="stat-pill"><div class="stat-label">嘗試</div><div class="stat-value" id="g2Tries">0</div></div>
+  </div>
+  <div class="lab-cup-area">
+    <div class="lab-cup" id="g2Cup"><span id="g2CupEmoji">☕</span><div class="cup-ripple"></div></div>
+  </div>
+  <div class="lab-tray-wrap">
+    <div class="lab-tray-label">目前食材</div>
+    <div class="lab-tray" id="g2Tray"><span class="ws-hint">點選下方材料投入杯中…</span></div>
+  </div>
+  <div class="lab-ing-grid">
+    <button class="ing-btn" data-ing="濃縮咖啡" data-em="☕"><span class="ie">☕</span>濃縮咖啡</button>
+    <button class="ing-btn" data-ing="鮮牛奶"   data-em="🥛"><span class="ie">🥛</span>鮮牛奶</button>
+    <button class="ing-btn" data-ing="純冰塊"   data-em="🧊"><span class="ie">🧊</span>純冰塊</button>
+    <button class="ing-btn" data-ing="鬆餅皮"   data-em="🧇"><span class="ie">🧇</span>鬆餅皮</button>
+    <button class="ing-btn" data-ing="鮮奶油"   data-em="🧁"><span class="ie">🧁</span>鮮奶油</button>
+    <button class="ing-btn" data-ing="鮮草莓"   data-em="🍓"><span class="ie">🍓</span>鮮草莓</button>
+  </div>
+  <div class="lab-clear"><button class="clear-btn" id="g2Clear">清空 🗑️</button></div>
+  <div class="lab-codex-wrap">
+    <div class="codex-title">📖 隱藏菜單圖鑑</div>
+    <div class="codex-grid" id="g2Codex"></div>
+  </div>
+</div>
+
+<!-- ══════════════ GAME 3 ══════════════ -->
+<div id="g3Screen" class="screen">
+  <button class="back-btn" id="g3Back">◀ 大廳</button>
+  <div class="game-header">
+    <div class="stat-pill"><div class="stat-label">SCORE</div><div class="stat-value" id="g3Score">0</div></div>
+    <div style="font-size:18px;font-weight:900;color:var(--c-mint2);">🧠 翻牌挑戰</div>
+    <div class="stat-pill"><div class="stat-label">TIME</div><div class="stat-value" id="g3Time">45</div></div>
+  </div>
+  <div class="g3-grid-wrap">
+    <div class="card-grid" id="g3Grid"></div>
+  </div>
+  <div class="g3-footer">
+    <div class="pairs-info" id="g3Pairs">配對：0 / 6</div>
+  </div>
+</div>
+
+<!-- ══════════════ END OVERLAY ══════════════ -->
+<div id="endOverlay">
+  <div class="end-card">
+    <div class="end-emoji" id="endEmoji">🏆</div>
+    <div class="end-title" id="endTitle">今日營業結束！</div>
+    <div class="end-sub" id="endSub">你今天的成績</div>
+    <div class="end-score-box">
+      <div class="end-score-label">TOTAL SCORE</div>
+      <div class="end-score-val" id="endScore">0</div>
+      <div class="end-rank" id="endRank"></div>
+    </div>
+    <div class="end-btns">
+      <button class="btn-retry" id="endRetry">重新挑戰 🔄</button>
+      <button class="btn-home"  id="endHome">返回大廳 🏠</button>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+</div><!-- #app -->
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════
+   AUDIO ENGINE
+═══════════════════════════════════════ */
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+function resumeAC(){ if(AC.state==='suspended') AC.resume(); }
+
+function tone(freq,type,dur,vol=0.35,delay=0){
+  const o=AC.createOscillator(), g=AC.createGain();
+  o.connect(g); g.connect(AC.destination);
+  o.type=type; o.frequency.value=freq;
+  const t=AC.currentTime+delay;
+  g.gain.setValueAtTime(0.001,t);
+  g.gain.linearRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.start(t); o.stop(t+dur+0.01);
+}
+const SFX={
+  click:()=>{ tone(700,'sine',.07,.2); },
+  success:()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,'triangle',.18,.3,i*.08)); },
+  fail:()=>{ tone(200,'square',.22,.3); tone(160,'sawtooth',.18,.2,.1); },
+  clear:()=>{ [440,330,220].forEach((f,i)=>tone(f,'sawtooth',.1,.15,i*.06)); },
+  flip:()=>{ tone(900,'sine',.06,.12); },
+  match:()=>{ [660,880].forEach((f,i)=>tone(f,'triangle',.15,.25,i*.07)); },
+  unlock:()=>{ [400,600,800,1000,1200].forEach((f,i)=>tone(f,'sine',.25,.3,i*.06)); },
+};
+
+/* ═══════════════════════════════════════
+   RECIPES
+═══════════════════════════════════════ */
+const RECIPES=[
+  {name:'熱拿鐵',   emoji:'☕🥛',    ings:['濃縮咖啡','鮮牛奶']},
+  {name:'美式咖啡', emoji:'☕🧊',    ings:['濃縮咖啡','純冰塊']},
+  {name:'冰拿鐵',   emoji:'☕🥛🧊', ings:['濃縮咖啡','鮮牛奶','純冰塊']},
+  {name:'原味鬆餅', emoji:'🧇🧁',   ings:['鬆餅皮','鮮奶油']},
+  {name:'草莓鬆餅', emoji:'🧇🧁🍓',ings:['鬆餅皮','鮮奶油','鮮草莓']},
+];
+const CUSTOMERS=[
+  {name:'小美',icon:'👧'},{name:'阿志',icon:'👦'},
+  {name:'奶奶',icon:'👵'},{name:'上班族',icon:'👨‍💼'},
+  {name:'小貓',icon:'🐱'},{name:'熊大',icon:'🐻'},
+  {name:'兔兔',icon:'🐰'},{name:'旅人',icon:'🧳'},
+];
+function matchRecipe(arr){
+  const s=[...arr].sort().join(',');
+  return RECIPES.find(r=>[...r.ings].sort().join(',')===s)||null;
+}
+
+/* ═══════════════════════════════════════
+   SCREEN ROUTER
+═══════════════════════════════════════ */
+let currentScreen='homeScreen';
+function goTo(id, skipAnim=false){
+  const prev=document.getElementById(currentScreen);
+  const next=document.getElementById(id);
+  if(!skipAnim){
+    prev.classList.add('slide-out');
+    next.classList.add('active','slide-in');
+    prev.addEventListener('animationend',()=>{ prev.classList.remove('active','slide-out'); },{once:true});
+    next.addEventListener('animationend',()=>{ next.classList.remove('slide-in'); },{once:true});
+  } else {
+    prev.classList.remove('active');
+    next.classList.add('active');
+  }
+  currentScreen=id;
+}
+
+/* ═══════════════════════════════════════
+   UTILS
+═══════════════════════════════════════ */
+function floatScore(txt, el){
+  const r=el.getBoundingClientRect();
+  const d=document.createElement('div');
+  d.className='float-score'; d.textContent=txt;
+  d.style.left=(r.left+r.width/2-24)+'px';
+  d.style.top=(r.top-10)+'px';
+  document.body.appendChild(d);
+  d.addEventListener('animationend',()=>d.remove(),{once:true});
+}
+
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+function getRank(score){
+  if(score>=800) return '☕ 傳奇調配師 👑';
+  if(score>=500) return '⭐⭐⭐ 超級咖啡師';
+  if(score>=300) return '⭐⭐ 熟練咖啡師';
+  if(score>=100) return '⭐ 見習咖啡師';
+  return '🌱 咖啡新人';
+}
+
+/* ═══════════════════════════════════════
+   END OVERLAY
+═══════════════════════════════════════ */
+let endRetryFn=null;
+function showEnd(score, fromGame){
+  document.getElementById('endScore').textContent=score;
+  document.getElementById('endRank').textContent=getRank(score);
+  const overlay=document.getElementById('endOverlay');
+  overlay.classList.add('show');
+  document.getElementById('endRetry').onclick=()=>{
+    overlay.classList.remove('show');
+    if(endRetryFn) endRetryFn();
+  };
+  document.getElementById('endHome').onclick=()=>{
+    overlay.classList.remove('show');
+    stopG1(); stopG3();
+    goTo('homeScreen',true);
+  };
+  endRetryFn=fromGame;
+}
+
+/* ═══════════════════════════════════════
+   ── GAME 1 ──
+═══════════════════════════════════════ */
+let g1Score=0, g1Time=60, g1Timer=null, g1SpawnTimer=null;
+let g1Selected=[], g1Orders=[], g1OrdId=0;
+
+function startG1(){
+  g1Score=0; g1Time=60; g1Selected=[]; g1Orders=[]; g1OrdId=0;
+  document.getElementById('g1Score').textContent='0';
+  document.getElementById('g1Time').textContent='60';
+  document.getElementById('g1Time').classList.remove('urgent');
+  document.getElementById('g1Orders').innerHTML='';
+  renderG1Tray();
+
+  spawnG1Order();
+  g1SpawnTimer=setInterval(()=>{ if(g1Time>0) spawnG1Order(); },5500);
+  g1Timer=setInterval(()=>{
+    g1Time--;
+    const te=document.getElementById('g1Time');
+    te.textContent=g1Time;
+    te.classList.toggle('urgent',g1Time<=10);
+    tickG1OrderBars();
+    if(g1Time<=0) endG1();
+  },1000);
+}
+function stopG1(){ clearInterval(g1Timer); clearInterval(g1SpawnTimer); }
+function endG1(){
+  stopG1();
+  showEnd(g1Score, ()=>{ goTo('g1Screen',true); startG1(); });
+}
+
+function spawnG1Order(){
+  const active=g1Orders.filter(o=>!o.done);
+  if(active.length>=4) return;
+  const r=RECIPES[Math.floor(Math.random()*RECIPES.length)];
+  const c=CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
+  const id=g1OrdId++;
+  const order={id,r,c,startTime:Date.now(),done:false};
+  g1Orders.push(order);
+
+  const area=document.getElementById('g1Orders');
+  const div=document.createElement('div');
+  div.className='order-bubble'; div.id='ord-'+id;
+  div.innerHTML=`<span class="order-cust">${c.icon}</span>
+    <div class="order-info">
+      <div class="order-cust-name">${c.name} 要求</div>
+      <div class="order-item-name">${r.emoji} ${r.name}</div>
+    </div>
+    <div class="order-bar"><div class="order-bar-fill" style="width:100%"></div></div>`;
+  area.appendChild(div);
+  area.scrollTop=area.scrollHeight;
+}
+
+function tickG1OrderBars(){
+  const now=Date.now();
+  g1Orders.forEach(o=>{
+    if(o.done) return;
+    const el=document.getElementById('ord-'+o.id);
+    if(!el) return;
+    const life=18000, pct=Math.max(0,100-((now-o.startTime)/life)*100);
+    const fill=el.querySelector('.order-bar-fill');
+    if(fill){
+      fill.style.width=pct+'%';
+      fill.style.background=pct>50?'linear-gradient(90deg,#7DBE8E,#F2A7C3)':pct>25?'linear-gradient(90deg,#F5C842,#F5A742)':'linear-gradient(90deg,#E06B6B,#F5A742)';
+    }
+    if(pct===0){ o.done=true; el.style.opacity='.25'; }
+  });
+}
+
+function renderG1Tray(){
+  const tray=document.getElementById('g1Tray');
+  if(g1Selected.length===0){
+    tray.innerHTML='<span class="ws-hint">點選材料開始調配…</span>';
+    return;
+  }
+  tray.innerHTML=g1Selected.map(s=>{
+    const b=document.querySelector(`#g1Screen .ing-btn[data-ing="${s}"]`);
+    return `<span class="ws-chip">${b?b.dataset.em:''} ${s}</span>`;
+  }).join('');
+}
+
+function g1TryServe(){
+  const matched=matchRecipe(g1Selected);
+  if(!matched) return false;
+  const target=g1Orders.filter(o=>!o.done).find(o=>o.r.name===matched.name);
+  if(!target) return false;
+  target.done=true;
+  const el=document.getElementById('ord-'+target.id);
+  if(el){ el.classList.add('done'); setTimeout(()=>el.remove(),700); }
+  g1Score+=100;
+  document.getElementById('g1Score').textContent=g1Score;
+  SFX.success();
+  floatScore('+100', document.getElementById('g1Tray'));
+  g1Selected=[]; renderG1Tray();
+  return true;
+}
+
+document.querySelectorAll('#g1Screen .ing-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    resumeAC(); SFX.click();
+    btn.classList.add('tap'); setTimeout(()=>btn.classList.remove('tap'),180);
+    const ing=btn.dataset.ing;
+    if(g1Selected.includes(ing)){ showToast('已在工作台'); return; }
+    g1Selected.push(ing);
+    renderG1Tray();
+    // auto-check match
+    const m=matchRecipe(g1Selected);
+    if(m){ g1TryServe(); return; }
+    // 3 ingredients, no match → fail
+    if(g1Selected.length>=3 && !matchRecipe(g1Selected)){
+      SFX.fail(); showToast('配方不對！清空重來');
+      setTimeout(()=>{ g1Selected=[]; renderG1Tray(); },600);
+    }
+  });
+});
+document.getElementById('g1Clear').addEventListener('click',()=>{
+  resumeAC(); SFX.clear(); g1Selected=[]; renderG1Tray();
+  showToast('已清空');
+});
+document.getElementById('g1Back').addEventListener('click',()=>{
+  resumeAC(); SFX.click(); stopG1(); goTo('homeScreen');
+});
+
+/* ═══════════════════════════════════════
+   ── GAME 2 ──
+═══════════════════════════════════════ */
+const G2_UNLOCK_KEY='bearCafe_g2Unlocked';
+let g2Unlocked=new Set();
+let g2Selected=[], g2Tries=0;
+
+function loadG2Unlocked(){
+  try{
+    const saved=localStorage.getItem(G2_UNLOCK_KEY);
+    if(saved) g2Unlocked=new Set(JSON.parse(saved));
+  }catch(e){}
+}
+function saveG2Unlocked(){
+  try{ localStorage.setItem(G2_UNLOCK_KEY,JSON.stringify([...g2Unlocked])); }catch(e){}
+}
+
+function initG2(){
+  loadG2Unlocked();
+  g2Selected=[]; g2Tries=0;
+  document.getElementById('g2Unlocked').textContent=g2Unlocked.size;
+  document.getElementById('g2Tries').textContent=0;
+  renderG2Tray(); buildG2Codex();
+}
+
+function renderG2Tray(){
+  const tray=document.getElementById('g2Tray');
+  if(g2Selected.length===0){
+    tray.innerHTML='<span class="ws-hint">點選下方材料投入杯中…</span>'; return;
+  }
+  tray.innerHTML=g2Selected.map(s=>{
+    const b=document.querySelector(`#g2Screen .ing-btn[data-ing="${s}"]`);
+    return `<span class="ws-chip">${b?b.dataset.em:''} ${s}</span>`;
+  }).join('');
+}
+
+function buildG2Codex(){
+  const codex=document.getElementById('g2Codex');
+  codex.innerHTML=RECIPES.map(r=>{
+    const locked=!g2Unlocked.has(r.name);
+    return `<div class="codex-item ${locked?'locked':'unlocked'}" id="codex-${r.name.replace(/\s/g,'')}">
+      ${locked?`<span class="codex-lock">🔒</span><div class="codex-name">???</div>`
+              :`<span class="codex-emoji">${r.emoji}</span><div class="codex-name">${r.name}</div>`}
+      <div class="codex-sub">${locked?'尚未解鎖':r.ings.join(' + ')}</div>
+    </div>`;
+  }).join('');
+}
+
+document.querySelectorAll('#g2Screen .ing-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    resumeAC(); SFX.click();
+    btn.classList.add('tap'); setTimeout(()=>btn.classList.remove('tap'),180);
+    const ing=btn.dataset.ing;
+    if(g2Selected.includes(ing)){ showToast('已放入'); return; }
+    g2Selected.push(ing);
+    renderG2Tray();
+
+    const cup=document.getElementById('g2Cup');
+    // shake cup a bit
+    cup.style.transition='transform .1s';
+    cup.style.transform='scale(1.06)';
+    setTimeout(()=>{ cup.style.transform=''; },150);
+
+    const m=matchRecipe(g2Selected);
+    if(m){
+      // success
+      g2Tries++;
+      document.getElementById('g2Tries').textContent=g2Tries;
+      cup.classList.add('success-anim');
+      document.getElementById('g2CupEmoji').textContent=m.emoji.slice(0,2)||'✨';
+      setTimeout(()=>{
+        cup.classList.remove('success-anim');
+        document.getElementById('g2CupEmoji').textContent='☕';
+      },600);
+
+      const wasNew=!g2Unlocked.has(m.name);
+      g2Unlocked.add(m.name);
+      saveG2Unlocked();
+      document.getElementById('g2Unlocked').textContent=g2Unlocked.size;
+
+      if(wasNew){
+        SFX.unlock();
+        showToast(`🎉 解鎖！${m.name}`);
+        floatScore('🎉 解鎖！', document.getElementById('g2Cup'));
+      } else {
+        SFX.success();
+        showToast(`✅ ${m.name}（已解鎖）`);
+      }
+      buildG2Codex();
+      g2Selected=[]; renderG2Tray();
+      return;
+    }
+    // 3 ings, no match
+    if(g2Selected.length>=3){
+      g2Tries++;
+      document.getElementById('g2Tries').textContent=g2Tries;
+      SFX.fail();
+      cup.classList.add('fail-anim');
+      setTimeout(()=>cup.classList.remove('fail-anim'),350);
+      showToast('🙈 配方不對…清空重試');
+      setTimeout(()=>{ g2Selected=[]; renderG2Tray(); },700);
+    }
+  });
+});
+document.getElementById('g2Clear').addEventListener('click',()=>{
+  resumeAC(); SFX.clear(); g2Selected=[]; renderG2Tray(); showToast('已清空');
+});
+document.getElementById('g2Back').addEventListener('click',()=>{
+  resumeAC(); SFX.click(); goTo('homeScreen');
+});
+
+/* ═══════════════════════════════════════
+   ── GAME 3 ──
+═══════════════════════════════════════ */
+const MEM_ICONS=['☕','🍓','🧁','🧇','🧊','🥛'];
+let g3Score=0, g3Time=45, g3Timer=null;
+let g3Cards=[], g3Flipped=[], g3Matched=0, g3Lock=false;
+
+function startG3(){
+  g3Score=0; g3Time=45; g3Flipped=[]; g3Matched=0; g3Lock=false;
+  document.getElementById('g3Score').textContent='0';
+  document.getElementById('g3Time').textContent='45';
+  document.getElementById('g3Time').classList.remove('urgent');
+  document.getElementById('g3Pairs').textContent='配對：0 / 6';
+
+  // build shuffled deck
+  let deck=[...MEM_ICONS,...MEM_ICONS];
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]; }
+  g3Cards=deck;
+
+  const grid=document.getElementById('g3Grid');
+  grid.innerHTML='';
+  deck.forEach((icon,idx)=>{
+    const card=document.createElement('div');
+    card.className='mem-card'; card.dataset.idx=idx; card.dataset.icon=icon;
+    card.innerHTML=`<div class="card-face card-back">☕</div><div class="card-face card-front">${icon}</div>`;
+    card.addEventListener('click',()=>onFlip(card));
+    grid.appendChild(card);
+  });
+
+  clearInterval(g3Timer);
+  g3Timer=setInterval(()=>{
+    g3Time--;
+    const te=document.getElementById('g3Time');
+    te.textContent=g3Time;
+    te.classList.toggle('urgent',g3Time<=10);
+    if(g3Time<=0) endG3();
+  },1000);
+}
+function stopG3(){ clearInterval(g3Timer); }
+function endG3(){
+  stopG3();
+  showEnd(g3Score,()=>{ goTo('g3Screen',true); startG3(); });
+}
+
+function onFlip(card){
+  if(g3Lock) return;
+  if(card.classList.contains('flipped')||card.classList.contains('matched')) return;
+  resumeAC(); SFX.flip();
+  card.classList.add('flipped');
+  g3Flipped.push(card);
+  if(g3Flipped.length===2){
+    g3Lock=true;
+    const [a,b]=g3Flipped;
+    if(a.dataset.icon===b.dataset.icon){
+      // match!
+      setTimeout(()=>{
+        a.classList.remove('flipped'); a.classList.add('matched');
+        b.classList.remove('flipped'); b.classList.add('matched');
+        g3Matched++;
+        g3Score+=100;
+        document.getElementById('g3Score').textContent=g3Score;
+        document.getElementById('g3Pairs').textContent=`配對：${g3Matched} / 6`;
+        SFX.match();
+        floatScore('+100', a);
+        g3Flipped=[]; g3Lock=false;
+        if(g3Matched===6) endG3();
+      },300);
+    } else {
+      setTimeout(()=>{
+        a.classList.remove('flipped');
+        b.classList.remove('flipped');
+        g3Flipped=[]; g3Lock=false;
+        SFX.fail();
+      },750);
+    }
+  }
+}
+
+document.getElementById('g3Back').addEventListener('click',()=>{
+  resumeAC(); SFX.click(); stopG3(); goTo('homeScreen');
+});
+
+/* ═══════════════════════════════════════
+   HOME BUTTONS
+═══════════════════════════════════════ */
+document.getElementById('goG1').addEventListener('click',()=>{
+  resumeAC(); SFX.click(); goTo('g1Screen'); startG1();
+});
+document.getElementById('goG2').addEventListener('click',()=>{
+  resumeAC(); SFX.click(); goTo('g2Screen'); initG2();
+});
+document.getElementById('goG3').addEventListener('click',()=>{
+  resumeAC(); SFX.click(); goTo('g3Screen'); startG3();
+});
+
+/* init */
+loadG2Unlocked();
+</script>
+</body>
+</html>
